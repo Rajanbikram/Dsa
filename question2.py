@@ -1,23 +1,42 @@
-class TreeNode:
-    def __init__(self, val=0, left=None, right=None):
-        self.val = val
-        self.left = left
-        self.right = right
+import math
 
-class Solution:
-    def maxPathSum(self, root: TreeNode) -> int:
-        max_sum = float('-inf')
+class HydropowerPlant:
+    def __init__(self, energy_value):
+        self.energy = energy_value
+        self.left = None
+        self.right = None
+
+class PowerOptimizer:
+    def __init__(self):
+        self.max_net_power = -math.inf
+
+    def calculate_max_generation(self, plant):
+        if not plant:
+            return 0
         
-        def recurse(node):
-            nonlocal max_sum
-            if not node:
-                return 0
-            left = max(0, recurse(node.left))
-            right = max(0, recurse(node.right))
-            path = node.val + left + right
-            max_sum = max(max_sum, path)
-            return node.val + max(left, right)
+        # Calculate gains from downstream branches
+        # Discard negative gains (environmental/financial costs)
+        left_gain = max(self.calculate_max_generation(plant.left), 0)
+        right_gain = max(self.calculate_max_generation(plant.right), 0)
         
-        if root:
-            recurse(root)
-        return max_sum if max_sum != float('-inf') else 0
+        # Calculate net power if current plant is the turning point
+        current_path_sum = plant.energy + left_gain + right_gain
+        
+        # Update the global maximum observed net power
+        self.max_net_power = max(self.max_net_power, current_path_sum)
+        
+        # Return the maximum power extendable to the upstream parent
+        return plant.energy + max(left_gain, right_gain)
+
+# --- Example Execution ---
+# Define the cascade structure
+root = HydropowerPlant(10)
+root.left = HydropowerPlant(5)
+root.right = HydropowerPlant(15)
+root.right.left = HydropowerPlant(-5) # High cost plant
+root.right.right = HydropowerPlant(20)
+
+optimizer = PowerOptimizer()
+optimizer.calculate_max_generation(root)
+
+print(f"Maximum Net Power Generation: {optimizer.max_net_power}")
